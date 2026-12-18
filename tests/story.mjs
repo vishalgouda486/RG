@@ -34,7 +34,8 @@ async function width() {
 }
 try {
   await p.goto("http://127.0.0.1:4173/");
-  await p.evaluate(() => document.fonts.ready);await p.waitForLoadState("networkidle");
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForLoadState("networkidle");
   await wait(680);
   await snap("desktop");
   for (const [widthPx, height] of [
@@ -66,7 +67,11 @@ try {
     console.log(i);
     await go("#s" + i + " h2");
     await width();
-    if (i === 5) await click(".laptop");
+    if (i === 5) {
+      await go(".laptop");
+      await snap("laptop");
+      await click(".laptop");
+    }
     if (i === 7 || i === 10) {
       const sel = i === 7 ? ".lanterns button" : ".flowers button";
       await go(i === 7 ? ".lanterns" : ".flowers");
@@ -94,6 +99,8 @@ try {
       await click(".close");
     }
     if (i === 15) {
+      await go(".clock");
+      await snap("clock");
       await click(".wish");
       await go('[data-line="2171"]');
     }
@@ -102,6 +109,8 @@ try {
       await snap("colour");
     }
   }
+  await go(".envelope");
+  await snap("envelope");
   await click(".envelope");
   assert((await el("#letter p").count()) > 60);
   await go("#letter p:first-child");
@@ -122,4 +131,3 @@ try {
 } finally {
   await browser.close();
 }
-

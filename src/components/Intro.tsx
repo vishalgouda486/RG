@@ -1,3 +1,4 @@
+import { Crescent } from "./Details";
 import { useState } from "react";
 import content from "../data/story.json";
 import { Portrait } from "./Stage";
@@ -16,6 +17,7 @@ export function Intro({ begin }: { begin: () => void }) {
   return (
     <div className="intro">
       <Watcher />
+      <Crescent />
       <i className="meteor" />
       <i className="meteor second" />
       <div className="greeting" key={i} aria-live="polite">

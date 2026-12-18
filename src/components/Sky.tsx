@@ -102,16 +102,19 @@ export function Star() {
 export function Butterfly() {
   return (
     <svg viewBox="-50 -40 100 80" width="54" aria-hidden>
+      <path stroke="#ffe8a7" fill="none" d="M-12 -21Q0 -17 0 2Q1 -18 12 -21" />
+      <ellipse rx="2.2" ry="13" fill="#71421f" />
       {[-1, 1].map((i) => (
         <g key={i} transform={"scale(" + i + " 1)"}>
           <g className="wing">
             <path
               fill="#ffcf61"
               stroke="#fff5b8"
-              d="M0 4Q-15 -28 -47 -32Q-48 -2 -23 4C-50 18 -13 43 -3 12Z"
+              d="M-2 4C-9 -14 -32 -37 -47 -32Q-49 -17 -40 -11Q-41 1 -24 4Q-39 10 -32 17Q-31 26 -24 25L-24 32Q-18 26 -14 27Q-5 23 -2 4Z"
             />
             <path
-              stroke="#b56c24"
+              stroke="#884318"
+              strokeWidth="1.5"
               fill="none"
               d="M0 6L-40 -24M0 6L-39 -10M0 6L-23 4M0 6L-21 23M0 6L-11 22M0 3Q0 -13 -10 -14"
             />

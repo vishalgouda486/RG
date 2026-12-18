@@ -1,3 +1,4 @@
+import { Bouquet, Drift } from "./Details";
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { characters } from "../config/characters";
@@ -120,6 +121,7 @@ export function Stage({
         </>
       )}
       {n === 6 && <div className="mount">₹2,41,000</div>}
+      {n === 6 && phase && <Drift kind="celebrate" />}
       {n === 16 && <div className="mirror" />}
       <button
         className={"actor reaction" + tap}
@@ -149,6 +151,7 @@ export function Stage({
       {n === 4 && (
         <>
           <div className="stone">₹53,000</div>
+          {phase && <Drift kind="shards" />}
           {phase && <div className="sprout">✿ ❀ ✿</div>}
         </>
       )}
@@ -168,27 +171,7 @@ export function Stage({
           ))}
         </div>
       )}
-      {n === 20 && !phase && (
-        <div className="bouquet">
-          <i />
-          {Array.from({ length: 19 }, (_, i) => (
-            <span
-              key={i}
-              style={{
-                transform:
-                  "rotate(" +
-                  i * 137 +
-                  "deg) translateY(" +
-                  Math.sqrt(i) * 0.32 +
-                  "em)",
-                color: ["#e14e70", "#ffae33", "#fff4ed", "#b45ed4"][i % 4],
-              }}
-            >
-              ✿
-            </span>
-          ))}
-        </div>
-      )}
+      {n === 20 && !phase && <Bouquet />}
     </div>
   );
 }

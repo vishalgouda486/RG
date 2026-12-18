@@ -1,3 +1,4 @@
+import { Blossom, Halo, Drift } from "./Details";
 import { useEffect, useRef, useState } from "react";
 import story from "../data/story.json";
 import { Butterfly, Star } from "./Sky";
@@ -94,43 +95,7 @@ export function Garden({ flowers = false }: { flowers?: boolean }) {
             style={{ animationDelay: -i * 0.71 + "s" }}
           >
             {flowers ? (
-              <svg viewBox="0 0 100 132">
-                <path
-                  d="M50 133Q63 88 50 54M54 110Q30 112 19 88Q41 86 54 110M54 94Q58 72 86 71Q74 94 54 94"
-                  stroke="#30765b"
-                  fill="#598952"
-                  strokeWidth="3"
-                />
-                <g className="petals">
-                  {Array.from({ length: 6 + (i % 4) }, (_, j) => (
-                    <ellipse
-                      key={j}
-                      transform={
-                        "rotate(" + (360 * j) / (6 + (i % 4)) + " 50 50)"
-                      }
-                      cx="50"
-                      cy="30"
-                      rx={11 + (i % 5)}
-                      ry="23"
-                      fill={
-                        ["#ef7994", "#fff8ec", "#c791ee", "#ff975b", "#ffbed2"][
-                          i % 5
-                        ]
-                      }
-                      stroke="#fff7dd"
-                      strokeWidth="1.3"
-                    />
-                  ))}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="13"
-                    fill="#f5aa39"
-                    stroke="#ffe399"
-                    strokeWidth="4"
-                  />
-                </g>
-              </svg>
+              <Blossom i={i} />
             ) : (
               <span className="lamp">
                 {seen.includes(i) && <Butterfly />}
@@ -268,6 +233,13 @@ export function Laptop() {
         aria-expanded={open}
         onClick={() => set(!open)}
       >
+        <span className="keys" aria-hidden />
+        {Array.from({ length: 7 }, (_, i) => (
+          <i
+            key={i}
+            style={{ left: i * 14.28 + "%", animationDelay: i * 0.095 + "s" }}
+          />
+        ))}
         <code>{open ? c[1119] : "< / >\nTap to debug"}</code>
       </button>
       {open && <div className="hand">{c[1127]}</div>}
@@ -296,8 +268,11 @@ export function Counter({
     return () => cancelAnimationFrame(id);
   }, [active, still]);
   return (
-    <div className="big counter" ref={ref}>
-      ₹2,41,000
+    <div className="total">
+      {active && <Drift kind="celebrate" />}
+      <div className="big counter" ref={ref}>
+        ₹2,41,000
+      </div>
     </div>
   );
 }
@@ -312,6 +287,7 @@ export function Wish({ active }: { active: boolean }) {
   return (
     <>
       <div className="clock" key={+time}>
+        <Halo />
         {time ? c[2061] : c[2055]}
       </div>
       {time && active && (
@@ -353,6 +329,9 @@ export function Letter({ open, show }: { open: boolean; show: () => void }) {
         onClick={show}
         aria-expanded={open}
       >
+        <i className="pressed">
+          <Blossom i={5} />
+        </i>
         <span>
           To Rakhi <s>{c[2434]}</s>
           <br />
@@ -366,6 +345,9 @@ export function Letter({ open, show }: { open: boolean; show: () => void }) {
           {story.copy[2468].map((v, i) => (
             <p key={i}>{v}</p>
           ))}
+          <i className="pressed">
+            <Blossom i={0} />
+          </i>
           <Butterfly />
         </article>
       )}

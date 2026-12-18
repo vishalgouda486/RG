@@ -2,6 +2,12 @@
 
 A silent, local-first story from Vishal to Rakhi. Built with Next.js App Router, React, TypeScript, Tailwind, GSAP ScrollTrigger, Canvas, Three.js, React Three Fiber and Drei. All fonts and artwork ship with the export. No application backend, analytics, external media, audio or API keys.
 
+## Two editions
+
+The original project deploys from `main`. This edition uses `refined` with a separate Netlify project. Keep the branches separate to preserve both links. Each site builds with `npm run build` and serves `out`. Treat both the repository and public deployments as readable by anyone.
+
+The new illustrations live in `src/components/Details.tsx`. Regenerate the city, galaxy and paper textures with `python art/horizon.py`. The additional choreography and responsive styling live in `src/app/refined.css`.
+
 ## Run locally
 
 Use Node 22 and npm. In PowerShell, run `npm.cmd ci` for a fresh checkout, then `npm.cmd run dev`. Visit http://127.0.0.1:3000. Dependencies are already installed in the original workspace.
@@ -28,7 +34,7 @@ Keep this folder, screenshots, test output and exported files private. The text 
 3. Use a harmless sample first. In a signed-out private window, verify the homepage, a direct JavaScript chunk URL and a direct asset URL require authentication. Confirm the signed-in experience works.
 4. Upload only the contents of out to the protected root over HTTPS. Repeat the checks, including from the recipient's mobile browser, before sharing. A protected link may show a generic sign-in preview in WhatsApp. Revoke access when appropriate.
 
-Nothing in the project automatically publishes the website. The export contains all the copy and a recipient can save it.
+Pushing a connected production branch triggers Netlify deployment. The export contains all the copy and a recipient can save it.
 
 ## Verification
 

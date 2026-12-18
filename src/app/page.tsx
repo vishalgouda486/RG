@@ -202,7 +202,10 @@ export default function Home() {
       <Text a={803} b={820} />
       <Text a={825} b={845} />
     </>,
-    <Text key="name" a={873} b={928} />,
+    <>
+      <Text a={873} b={894} />
+      <Text a={900} b={928} />
+    </>,
     <>
       <Text a={947} b={1000} />
       <Text a={1014} b={1021} />
@@ -224,7 +227,8 @@ export default function Home() {
       <Text a={1364} b={1368} />
     </>,
     <>
-      <Text a={1394} b={1418} />
+      <Text a={1394} b={1400} />
+      <Text a={1402} b={1418} />
       <div className="messages">
         <Text a={1429} b={1437} />
       </div>
@@ -247,7 +251,11 @@ export default function Home() {
       <Game />
       <Text a={1872} b={1884} />
     </>,
-    <Text key="listen" a={1912} b={1977} />,
+    <>
+      <Text a={1912} b={1931} />
+      <Text a={1935} b={1955} />
+      <Text a={1958} b={1977} />
+    </>,
     <>
       <button
         className="infinity"
@@ -326,6 +334,9 @@ export default function Home() {
       <div className="back" />
       <div className="scenery" />
       <div className="meadow" />
+      <div className="town" />
+      <div className="cosmos" />
+      {n === 17 && phase && <div className="sunrise" />}
       <Sky still={still} started={start} />
       <Controls {...{ n, max, still, jump }} toggle={() => reduce(!still)} />
       {!start ? (
@@ -349,6 +360,9 @@ export default function Home() {
               }}
             >
               <Butterfly />
+              {[1, 2, 3, 4, 5].map((i) => (
+                <i key={i} style={{ animationDelay: i * 0.32 + "s" }} />
+              ))}
             </button>
           )}
           {chapters.slice(0, final ? 20 : 19).map((el, i) => (

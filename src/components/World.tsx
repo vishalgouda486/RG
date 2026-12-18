@@ -26,7 +26,13 @@ function Box({ p, s, c }: { p: V; s: V; c: string }) {
   );
 }
 type State = { n: number; phase: boolean; still: boolean; tap: number };
-function Doll({ n, phase, tap, lady = false }: State & { lady?: boolean }) {
+function Doll({
+  n,
+  phase,
+  tap,
+  still,
+  lady = false,
+}: State & { lady?: boolean }) {
   const { skin, hair, coat, trim } = characters[+lady],
     sad = n === 2 || (n === 17 && !phase) || (n === 4 && !phase),
     old = n === 18 && phase;
@@ -36,9 +42,16 @@ function Doll({ n, phase, tap, lady = false }: State & { lady?: boolean }) {
     body = useRef<Group>(null!);
   const sit = [2, 5, 11, 13].includes(n) || (n === 17 && !phase);
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
+    const t = still ? 0 : clock.elapsedTime;
+    const offer = n === 20 && !lady;
+    const gesture = offer ? Math.sin(t * 2.25) * 0.15 : 0;
+    body.current.scale.y = 1 + 0.009 * Math.sin(t * 2.2);
+    body.current.position.z = offer ? 0.24 * (1 - Math.cos(t * 2.25)) : 0;
+    hand.current.rotation.x = offer || sit ? -0.96 : 0;
     head.current.rotation.set(
-      sad ? 0.38 : Math.sin(t) * 0.055,
+      sad
+        ? 0.32 + 0.045 * Math.sin(t)
+        : gesture + (n === 14 || n === 16 ? -0.13 : 0) + Math.sin(t) * 0.075,
       Math.sin(t * (lady && [9, 12, 20].includes(n) ? 5 : 0.85)) * 0.19,
       Math.sin(t * 1.5) * 0.055 + (tap === 1 ? 0.27 : 0),
     );
@@ -51,7 +64,7 @@ function Doll({ n, phase, tap, lady = false }: State & { lady?: boolean }) {
         ? 2.68 + 0.12 * Math.sin(t * 7)
         : tap === 2 || (lady && n === 3)
           ? 2.17 + 0.42 * Math.sin(t * 5)
-          : 0.21 + 0.08 * Math.sin(t * 2);
+          : (offer ? -0.45 : 0.21) + 0.08 * Math.sin(t * 2);
     body.current.position.y = tap === 3 ? Math.abs(Math.sin(t * 4)) * 0.4 : 0;
     body.current.rotation.z = n === 20 && !lady ? Math.sin(t * 3) * 0.07 : 0;
   });
@@ -79,6 +92,24 @@ function Doll({ n, phase, tap, lady = false }: State & { lady?: boolean }) {
             ))}
           </>
         )}
+        {lady ? (
+          <>
+            <Ball p={[0, -0.72, 0]} s={[0.61, 0.32, 0.45]} c={coat} />
+            {Array.from({ length: 9 }, (_, i) => (
+              <Ball
+                key={i}
+                p={[(i - 4) * 0.119, -0.865, 0.392 - 0.011 * (i - 4) ** 2]}
+                s={[0.031, 0.035, 0.021]}
+                c={trim}
+              />
+            ))}
+          </>
+        ) : (
+          <>
+            <Ball p={[0, -0.8, 0]} s={[0.469, 0.1, 0.31]} c={coat} />
+            <Ball p={[-0.3, -0.34, 0.302]} s={[0.073, 0.073, 0.032]} c={trim} />
+          </>
+        )}
         <Ball p={[0, -0.31, 0]} s={[0.52, 0.71, 0.38]} c={coat} />
         {!lady && (
           <Ball p={[0, -0.63, 0.29]} s={[0.32, 0.14, 0.081]} c={coat} />
@@ -89,9 +120,11 @@ function Doll({ n, phase, tap, lady = false }: State & { lady?: boolean }) {
             <group
               position={[i * 0.41, 0, 0]}
               ref={i === 1 ? hand : undefined}
-              rotation-z={i * 0.25}
+              rotation-x={n === 20 && !lady ? -0.96 : sit ? -0.85 : 0}
+              rotation-z={n === 20 && !lady ? -i * 0.45 : i * 0.25}
             >
               <Ball p={[0, -0.33, 0]} s={[0.17, 0.43, 0.19]} c={coat} />
+              <Ball p={[0, -0.608, 0.008]} s={[0.158, 0.101, 0.185]} c={trim} />
               <Ball p={[0, -0.75, 0.02]} s={[0.14, 0.17, 0.15]} c={skin} />
             </group>
             <group
@@ -177,13 +210,18 @@ function Doll({ n, phase, tap, lady = false }: State & { lady?: boolean }) {
               >
                 <Ball
                   p={[0, 0, 0]}
-                  s={[0.094, lady ? 0.104 : 0.122, 0.053]}
+                  s={[0.108, lady ? 0.101 : 0.13, 0.062]}
                   c="#291920"
                 />
                 <Ball
-                  p={[-0.024, 0.039, 0.05]}
+                  p={[-0.024, 0.039, 0.064]}
                   s={[0.025, 0.025, 0.012]}
                   c="white"
+                />
+                <Ball
+                  p={[0.032, -0.032, 0.058]}
+                  s={[0.012, 0.012, 0.008]}
+                  c="#ffe3b0"
                 />
                 {lady && (
                   <Ball
@@ -219,6 +257,11 @@ function Room() {
           <Box p={[0, 0.2 + i * 1.74, -0.9]} s={[3, 0.14, 0.18]} c="#955942" />
         </group>
       ))}
+      <Box p={[0, 0.72, -1]} s={[3, 0.073, 0.12]} c="#985636" />
+      <Box p={[0, -0.29, -1]} s={[3, 0.073, 0.12]} c="#985636" />
+      <Box p={[2.38, -0.18, 1]} s={[0.08, 0.73, 0.08]} c="#504440" />
+      <Ball p={[2.38, 0.24, 1]} s={[0.305, 0.18, 0.31]} c="#db9b4e" />
+      <Ball p={[2.38, 0.1, 1]} s={[0.16, 0.12, 0.16]} c="#ffe7a3" />
       <Box p={[0, 0.2, -1]} s={[0.08, 3.4, 0.15]} c="#855539" />
       <group position={[-1.92, -0.99, 1]} rotation-y={0.35}>
         <Box p={[0, 0, 0]} s={[1.69, 1.34, 0.9]} c="#603521" />
@@ -255,11 +298,13 @@ function Scene(props: State) {
     split = n === 8 || n === 13,
     room = n === 2 || (n === 17 && !phase);
   useFrame(({ camera }) => {
-    camera.position.z = 7.6 + 0.24 * Math.cos(scrollY * 0.002);
+    camera.position.z =
+      7.6 + (props.still ? 0 : 0.34 * Math.cos(scrollY * 0.002));
   });
   return (
     <>
-      <ambientLight intensity={1.38} />
+      <ambientLight intensity={1.18} />
+      <directionalLight position={[2, 4, -3]} intensity={2.4} color="#ffc891" />
       <directionalLight position={[-3, 5, 4]} intensity={2.1} />
       <pointLight position={[2, 2, -1]} color="#ffb663" intensity={14} />
       {room && <Room />}
