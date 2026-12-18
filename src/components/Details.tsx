@@ -163,3 +163,99 @@ export function Crescent() {
     </svg>
   );
 }
+
+export function Distance() {
+  return (
+    <div className="distance">
+      <svg viewBox="0 0 600 310" preserveAspectRatio="none" aria-hidden>
+        <defs>
+          <linearGradient id="valley" x2="0%" y2="100%">
+            <stop stopColor="#243859" />
+            <stop offset="1" stopColor="#fbc88b" />
+          </linearGradient>
+          <linearGradient id="amber" x2="0%" y2="100%">
+            <stop stopColor="#684275" />
+            <stop offset="1" stopColor="#ffa379" />
+          </linearGradient>
+          <clipPath id="doors">
+            <path d="M28 271V132Q28 60 145 29Q261 60 261 132V271ZM339 271V132Q339 60 455 29Q572 60 572 132V271Z" />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#doors)">
+          <rect width="300" height="280" fill="url(#valley)" />
+          <rect x="300" width="300" height="280" fill="url(#amber)" />
+          <circle cx="89" cy="122" r="23" fill="#ffe8ae" />
+          <path
+            d="M0 183L74 139 117 169 171 138 214 154 264 135V280H0"
+            fill="#598080"
+          />
+          <path d="M0 173Q166 238 264 159V280H0" fill="#265561" />
+          <path
+            d="M4 183H45V159H84V187H195V163H233V186H268V272H4"
+            fill="#213547"
+          />
+          {[36, 55, 74, 194, 213, 232].map((x) => (
+            <path
+              key={x}
+              d={"M" + x + " 232v-25q6-16 12 0v25Z"}
+              fill="#edb976"
+            />
+          ))}
+          <path
+            d="M493 75A24 24 0 1 0 521 106A25 25 0 0 1 493 75"
+            fill="#ffe1ab"
+          />
+          {[350, 388, 426, 464, 502, 540].map((x, i) => (
+            <g
+              key={x}
+              transform={
+                "translate(" + x + " " + (115 + Math.abs(i - 2.5) * 18) + ")"
+              }
+            >
+              <path
+                d="M-17 0Q-17-17 0-24Q17-17 17 0L20 145H-20Z"
+                fill="#a44850"
+                stroke="#ffb486"
+                strokeWidth="2"
+              />
+              {[0, 33, 66].map((y) => (
+                <path
+                  key={y}
+                  transform={"translate(0 " + y + ")"}
+                  d="M-17 0H17M-10 26V14Q-10 8 0 5Q10 8 10 14V26Z"
+                  stroke="#ffc58f"
+                  fill="#682f48"
+                />
+              ))}
+            </g>
+          ))}
+        </g>
+        <path
+          d="M28 271V132Q28 60 145 29Q261 60 261 132V271ZM339 271V132Q339 60 455 29Q572 60 572 132V271Z"
+          fill="none"
+          stroke="#ffd396"
+          strokeWidth="2"
+        />
+        <path
+          d="M201 163Q300 85 399 163"
+          fill="none"
+          stroke="#ffe297"
+          strokeDasharray="5 6"
+          strokeWidth="2.6"
+        />
+        <path
+          className="post"
+          d="M-15-9H15V10H-15ZM-15-9L0 2L15-9"
+          fill="#fff1ca"
+          stroke="#bc8047"
+          strokeWidth="1.6"
+          transform="translate(300 124)"
+        />
+      </svg>
+      <div className="cityNames">
+        <span>Belagavi</span>
+        <span>Jaipur</span>
+      </div>
+    </div>
+  );
+}

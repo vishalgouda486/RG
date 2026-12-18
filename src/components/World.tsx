@@ -1,3 +1,4 @@
+import { Locks, CatEye, Kurta } from "./Rakhi";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { useRef } from "react";
@@ -72,37 +73,10 @@ function Doll({
   return (
     <group ref={body}>
       <group position={[0, sit ? -0.43 : 0, 0]}>
-        {lady && <Ball p={[0, 0.56, -0.24]} s={[0.8, 1, 0.45]} c={hair} />}
-        {lady && (
-          <>
-            <Ball p={[0, -0.59, 0]} s={[0.59, 0.59, 0.43]} c={coat} />
-            <Ball
-              p={[0.18, -0.37, 0.362]}
-              s={[0.116, 0.65, 0.087]}
-              c={trim}
-              r={-0.36}
-            />
-            {[-0.23, -0.39, -0.55].map((y) => (
-              <Ball
-                key={y}
-                p={[-0.12, y, 0.39]}
-                s={[0.025, 0.025, 0.025]}
-                c={trim}
-              />
-            ))}
-          </>
-        )}
         {lady ? (
           <>
-            <Ball p={[0, -0.72, 0]} s={[0.61, 0.32, 0.45]} c={coat} />
-            {Array.from({ length: 9 }, (_, i) => (
-              <Ball
-                key={i}
-                p={[(i - 4) * 0.119, -0.865, 0.392 - 0.011 * (i - 4) ** 2]}
-                s={[0.031, 0.035, 0.021]}
-                c={trim}
-              />
-            ))}
+            <Ball p={[0, 0.38, -0.32]} s={[0.62, 0.92, 0.32]} c={hair} />
+            <Kurta />
           </>
         ) : (
           <>
@@ -110,15 +84,20 @@ function Doll({
             <Ball p={[-0.3, -0.34, 0.302]} s={[0.073, 0.073, 0.032]} c={trim} />
           </>
         )}
-        <Ball p={[0, -0.31, 0]} s={[0.52, 0.71, 0.38]} c={coat} />
+        {!lady && <Ball p={[0, -0.31, 0]} s={[0.52, 0.71, 0.38]} c={coat} />}
         {!lady && (
           <Ball p={[0, -0.63, 0.29]} s={[0.32, 0.14, 0.081]} c={coat} />
         )}
-        <Ball p={[0, 0.12, 0]} s={[0.55, 0.24, 0.42]} c={lady ? trim : coat} />
+        {lady ? (
+          <Ball p={[0, 0.19, 0]} s={[0.16, 0.26, 0.16]} c={skin} />
+        ) : (
+          <Ball p={[0, 0.12, 0]} s={[0.55, 0.24, 0.42]} c={coat} />
+        )}
         {[-1, 1].map((i) => (
           <group key={i}>
             <group
-              position={[i * 0.41, 0, 0]}
+              position={[i * (lady ? 0.37 : 0.41), 0, 0]}
+              scale={lady ? [0.71, 1.07, 0.7] : 1}
               ref={i === 1 ? hand : undefined}
               rotation-x={n === 20 && !lady ? -0.96 : sit ? -0.85 : 0}
               rotation-z={n === 20 && !lady ? -i * 0.45 : i * 0.25}
@@ -128,13 +107,14 @@ function Doll({
               <Ball p={[0, -0.75, 0.02]} s={[0.14, 0.17, 0.15]} c={skin} />
             </group>
             <group
-              position={[i * 0.235, -0.81, 0]}
+              position={[i * (lady ? 0.164 : 0.235), -0.81, 0]}
+              scale={lady ? [0.69, 1, 0.72] : 1}
               rotation-x={sit ? -1.28 : 0}
             >
               <Ball
                 p={[0, -0.28, 0]}
                 s={[0.225, 0.45, 0.26]}
-                c={lady ? coat : "#29314a"}
+                c={lady ? "#ffe7cc" : "#29314a"}
               />
               <Ball
                 p={[0, -0.71, 0.07]}
@@ -152,9 +132,17 @@ function Doll({
             )}
           </group>
         ))}
-        <group ref={head} position={[0, 0.82, 0]}>
+        <group
+          ref={head}
+          scale={lady ? [0.81, 0.865, 0.84] : 1}
+          position={[0, lady ? 0.92 : 0.82, 0]}
+        >
           <Ball p={[0, 0, 0]} s={[0.755, 0.741, 0.68]} c={skin} />
-          <Ball p={[0, 0.21, -0.11]} s={[0.796, 0.71, 0.76]} c={ink} />
+          <Ball
+            p={[0, 0.21, lady ? -0.198 : -0.11]}
+            s={[0.796, 0.71, 0.76]}
+            c={ink}
+          />
           {[-1, 1].map((i) => (
             <group key={i}>
               <Ball
@@ -164,24 +152,19 @@ function Doll({
               />
               {lady && (
                 <Ball
-                  p={[i * 0.752, -0.235, 0.08]}
+                  p={[i * 0.728, -0.31, 0.358]}
                   s={[0.061, 0.089, 0.061]}
                   c={trim}
                 />
               )}
               <Ball
                 p={[i * 0.31, 0.125, 0.618]}
-                s={[0.138, 0.029, 0.033]}
+                s={[0.138, lady ? 0.018 : 0.029, 0.033]}
                 c={ink}
-                r={i * (sad ? -0.31 : 0.14)}
+                r={i * (sad ? -0.31 : lady ? -0.1 : 0.14)}
               />
               {lady ? (
-                <Ball
-                  p={[i * 0.49, 0.52, 0.37]}
-                  s={[0.465, 0.24, 0.29]}
-                  r={-i * 0.74}
-                  c={ink}
-                />
+                <Locks side={i} />
               ) : (
                 Array.from({ length: 4 }, (_, j) => (
                   <Ball
@@ -194,9 +177,9 @@ function Doll({
                 ))
               )}
               <Ball
-                p={[i * 0.445, -0.212, 0.525]}
+                p={[i * 0.445, -0.212, lady ? 0.505 : 0.525]}
                 s={[0.107, 0.06, 0.04]}
-                c="#de806a"
+                c={lady ? "#ffb198" : "#de806a"}
               />
             </group>
           ))}
@@ -206,13 +189,13 @@ function Doll({
                 key={i}
                 position={[i * 0.293, 0, 0.617]}
                 rotation-y={i * 0.36}
-                rotation-z={lady ? i * 0.18 : 0}
+                rotation-z={lady ? i * 0.06 : 0}
               >
-                <Ball
-                  p={[0, 0, 0]}
-                  s={[0.108, lady ? 0.101 : 0.13, 0.062]}
-                  c="#291920"
-                />
+                {lady ? (
+                  <CatEye side={i} />
+                ) : (
+                  <Ball p={[0, 0, 0]} s={[0.108, 0.13, 0.062]} c="#291920" />
+                )}
                 <Ball
                   p={[-0.024, 0.039, 0.064]}
                   s={[0.025, 0.025, 0.012]}
@@ -319,11 +302,16 @@ function Scene(props: State) {
         [0, 1].map((i) => (
           <group
             key={i}
-            position={[i ? 1.52 : -1.52, i ? 0.27 : -0.26, 0]}
-            scale={0.73}
+            position={[i ? 1.66 : -1.66, 0.07, 0]}
+            scale={0.79}
+            rotation-y={i ? -0.22 : 0.22}
           >
             <Doll {...props} lady={!!i} />
-            <Ball p={[0, -1.77, 0]} s={[1.56, 0.26, 1.25]} c="#9177ad" />
+            <Ball
+              p={[0, -1.77, 0]}
+              s={[1.56, 0.26, 1.25]}
+              c={i ? "#cf8770" : "#5e9d94"}
+            />
           </group>
         ))
       ) : (

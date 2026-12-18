@@ -1,4 +1,4 @@
-import { Bouquet, Drift } from "./Details";
+import { Bouquet, Drift, Distance } from "./Details";
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { characters } from "../config/characters";
@@ -11,20 +11,30 @@ export function Portrait({ lady }: { lady: boolean }) {
     <svg viewBox="0 0 180 245" height="90%" className="portrait" aria-hidden>
       <ellipse cx="90" cy="232" rx="61" ry="7" fill="#17122555" />
       {lady && (
-        <rect x="27" y="42" width="126" height="112" rx="35" fill={hair} />
+        <path
+          d="M30 46C9 92 40 108 15 161Q32 179 58 155L111 154Q144 179 160 160C130 123 178 80 145 39Z"
+          fill={hair}
+        />
       )}
       <path
         d="M68 171L66 222M112 171L114 222"
         stroke="#27283a"
-        strokeWidth="30"
+        strokeWidth={lady ? 21 : 30}
       />
       <path d="M47 228q2-27 34-11v13H47m53 0v-13q32-16 34 11Z" fill={trim} />
-      <path d="M49 186Q47 98 90 104Q133 98 131 186Z" fill={coat} />
+      <path
+        d={
+          lady
+            ? "M54 197Q76 146 54 122L90 109L126 122Q104 146 127 197Z"
+            : "M49 186Q47 98 90 104Q133 98 131 186Z"
+        }
+        fill={coat}
+      />
       <path
         d="M54 129Q42 137 39 167M126 129Q144 142 156 109"
         fill="none"
         stroke={coat}
-        strokeWidth="22"
+        strokeWidth={lady ? 16 : 22}
         strokeLinecap="round"
       />
       <g fill={skin}>
@@ -32,7 +42,11 @@ export function Portrait({ lady }: { lady: boolean }) {
         <circle cx="157" cy="101" r="10" />
       </g>
       <path
-        d="M62 123Q96 148 121 121M82 132v22m14-22v22"
+        d={
+          lady
+            ? "M119 119Q106 139 77 143L64 191M58 190H122"
+            : "M62 123Q96 148 121 121M82 132v22m14-22v22"
+        }
         fill="none"
         stroke={trim}
         strokeWidth="4"
@@ -55,7 +69,27 @@ export function Portrait({ lady }: { lady: boolean }) {
               stroke={hair}
               strokeWidth="4"
             />
-            <ellipse cx={x} cy="79" rx="8" ry="10" fill="#2e1923" />
+            {lady && (
+              <g
+                transform={
+                  "translate(" + x + " 79) scale(" + (x === 60 ? -1 : 1) + " 1)"
+                }
+              >
+                <path
+                  d="M-14 3Q0 -11 18 -8Q1 12 -14 3"
+                  fill="white"
+                  stroke={hair}
+                  strokeWidth="2"
+                />
+              </g>
+            )}
+            <ellipse
+              cx={x}
+              cy="79"
+              rx={lady ? 6 : 8}
+              ry={lady ? 6 : 10}
+              fill="#2e1923"
+            />
             <circle cx={x - 2} cy="76" r="2.5" fill="white" />
             <ellipse cx={x} cy="96" rx="10" ry="5" fill="#ec8a78" />
           </g>
@@ -116,8 +150,7 @@ export function Stage({
       )}
       {split && (
         <>
-          <div className="thread" />
-          <small>Belagavi　　　 Jaipur</small>
+          <Distance />
         </>
       )}
       {n === 6 && <div className="mount">₹2,41,000</div>}
