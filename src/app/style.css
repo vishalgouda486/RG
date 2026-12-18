@@ -15,7 +15,9 @@ main {
   text-align: center;
   --gold: #ffda89;
   --ink: #412635;
-  transition: color 0.45s;
+}
+section.inView {
+  transition: color 0.45s ease-in-out;
 }
 .mono {
   color: white;
@@ -201,7 +203,8 @@ h3,
   width: clamp(76px, 11svh, 126px);
   margin: 0 auto 1.6svh;
   filter: drop-shadow(0 0 6px white) drop-shadow(0 0 20px #fffe);
-  animation: breathe 3s ease-in-out infinite;
+  will-change: transform, opacity;
+  animation: breathe 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   transform: rotate(4deg);
 }
 .start:before,
@@ -486,16 +489,10 @@ h3 {
   line-height: 1;
   text-shadow: 0 4px 7px #87383966;
 }
-.flock,
 .shower {
   position: fixed;
   inset: 0;
   pointer-events: none;
-}
-.flock span {
-  position: absolute;
-  top: 95%;
-  animation: up 5s both;
 }
 .shower i {
   animation: shoot 2s both;
@@ -804,8 +801,13 @@ nav button {
   }
 }
 @keyframes breathe {
+  0%,
+  100% {
+    transform: rotate(4deg) scale(1);
+    opacity: 1;
+  }
   50% {
-    scale: 0.86;
+    transform: rotate(4deg) scale(0.86);
     opacity: 0.84;
   }
 }
@@ -871,7 +873,7 @@ nav button {
     left: 3%;
   }
   header {
-    top: max(15px, env(safe-area-inset-top));
+    top: max(15px, calc(env(safe-area-inset-top, 0px) + 8px));
     left: 5%;
     right: 5%;
   }
@@ -970,7 +972,6 @@ nav button {
   animation: none !important;
   transition: none !important;
 }
-.still .flock,
 .still .shower,
 .still .meteor {
   display: none;

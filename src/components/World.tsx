@@ -2,14 +2,15 @@ import { Locks, CatEye, Kurta } from "./Rakhi";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { useRef } from "react";
-import type { Group } from "three";
+import { SphereGeometry, type Group } from "three";
+// Share the same unit sphere across the articulated figures.
+const unitSphere = new SphereGeometry(1, 24, 18);
 import { characters } from "../config/characters";
 import { pixels, quality } from "../config/performance";
 type V = [number, number, number];
 function Ball({ p, s, c, r = 0 }: { p: V; s: V; c: string; r?: number }) {
   return (
-    <mesh position={p} scale={s} rotation-z={r}>
-      <sphereGeometry args={[1, 24, 18]} />
+    <mesh position={p} scale={s} rotation-z={r} geometry={unitSphere}>
       <meshStandardMaterial color={c} roughness={0.66} />
     </mesh>
   );
@@ -280,9 +281,10 @@ function Scene(props: State) {
   const { n, phase } = props,
     split = n === 8 || n === 13,
     room = n === 2 || (n === 17 && !phase);
-  useFrame(({ camera }) => {
-    camera.position.z =
-      7.6 + (props.still ? 0 : 0.34 * Math.cos(scrollY * 0.002));
+  useFrame(({ camera }, dt) => {
+    const goal = 7.6 + (props.still ? 0 : 0.34 * Math.cos(scrollY * 0.002));
+    camera.position.z +=
+      (goal - camera.position.z) * (props.still ? 1 : 1 - Math.exp(-dt * 13));
   });
   return (
     <>

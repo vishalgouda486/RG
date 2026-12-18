@@ -1,5 +1,5 @@
 import { Blossom, Halo, Drift } from "./Details";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import story from "../data/story.json";
 import { Butterfly, Star } from "./Sky";
 export const c = story.copy as unknown as Record<number, string>;
@@ -7,7 +7,13 @@ export const lines = (a: number, b = a) =>
   Object.keys(c)
     .map(Number)
     .filter((i) => i >= a && i <= b);
-export function Text({ a, b = a }: { a: number; b?: number }) {
+export const Text = memo(function Text({
+  a,
+  b = a,
+}: {
+  a: number;
+  b?: number;
+}) {
   return (
     <>
       {lines(a, b).map((i) => (
@@ -32,7 +38,7 @@ export function Text({ a, b = a }: { a: number; b?: number }) {
       ))}
     </>
   );
-}
+});
 export function Note({
   children,
   close,
@@ -64,7 +70,11 @@ export function Note({
     </dialog>
   );
 }
-export function Garden({ flowers = false }: { flowers?: boolean }) {
+export const Garden = memo(function Garden({
+  flowers = false,
+}: {
+  flowers?: boolean;
+}) {
   const starts = flowers
     ? [1617, 1625, 1632, 1639, 1646, 1653, 1661, 1668, 1675, 1684, 1691, 1698]
     : [1275, 1289, 1302, 1321, 1336, 1349];
@@ -114,12 +124,9 @@ export function Garden({ flowers = false }: { flowers?: boolean }) {
           ❀
         </button>
       ) : (
-        <details>
-          <summary>Read all six memories</summary>
-          {starts.map((k, i) => (
-            <div key={k}>{item(i)}</div>
-          ))}
-        </details>
+        <p className="hand">
+          Tap each lantern to open a little letter from me. ♡
+        </p>
       )}
       {open >= 0 && (
         <Note close={() => set(-1)}>
@@ -131,7 +138,7 @@ export function Garden({ flowers = false }: { flowers?: boolean }) {
       )}
     </div>
   );
-}
+});
 export function Book() {
   const [page, turn] = useState(0),
     k = [1733, 1750, 1762, 1771, 1779, 1791, 1797, 1810];

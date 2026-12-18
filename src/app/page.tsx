@@ -98,50 +98,77 @@ export default function Home() {
   useEffect(() => {
     if (!start) return;
     gsap.registerPlugin(ScrollTrigger);
-    const sections = Array.from(document.querySelectorAll("section")),
-      root = document.documentElement;
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    const sections = Array.from(document.querySelectorAll("section"));
+    const progress = document.querySelector<HTMLElement>(".progress")!;
     const marks = sections.map((el, i) =>
-      el.querySelector('[data-line="' + cues[i + 1] + '"]'),
+      el.querySelector<HTMLElement>('[data-line="' + cues[i + 1] + '"]'),
     );
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          entry.target.classList.toggle("inView", entry.isIntersecting);
+      },
+      { rootMargin: "30% 0px" },
+    );
+    sections.forEach((el) => visibility.observe(el));
+    // Layout offsets exclude the animated text transforms. Recalculate only
+    // after layout changes, never while the browser toolbar slides in/out.
+    let tops: number[] = [],
+      heights: number[] = [],
+      triggers: number[] = [];
     let prev = -1,
-      was = false;
+      was = false,
+      frame = 0,
+      viewHeight = innerHeight,
+      viewWidth = innerWidth;
     function track() {
+      frame = 0;
+      const y = scrollY;
       let j = sections.length - 1;
-      while (
-        j > 0 &&
-        sections[j].getBoundingClientRect().top > innerHeight * 0.56
-      )
-        j--;
+      while (j > 0 && tops[j] > y + viewHeight * 0.56) j--;
       const a = j + 1,
-        m = marks[j],
-        p = !!m && m.getBoundingClientRect().top < innerHeight * 0.84;
-      if (a !== prev || was !== p) {
+        phaseOn = y + viewHeight * 0.84 > triggers[j];
+      if (a !== prev || phaseOn !== was) {
         scene(a);
-        change(p);
+        change(phaseOn);
         unlock((v) => Math.max(a, v));
         prev = a;
-        was = p;
+        was = phaseOn;
       }
-      root.style.setProperty(
+      const ratio = Math.min(
+        1,
+        Math.max(0, (y + viewHeight * 0.55 - tops[j]) / heights[j]),
+      );
+      progress.style.setProperty(
         "--progress",
-        ((a -
-          1 +
-          Math.min(
-            1,
-            Math.max(
-              0,
-              (innerHeight * 0.55 - sections[j].getBoundingClientRect().top) /
-                sections[j].offsetHeight,
-            ),
-          )) /
-          20) *
-          100 +
-          "%",
+        ((j + ratio) * 5).toFixed(3) + "%",
       );
     }
-    track();
-    window.addEventListener("scroll", track, { passive: true });
-    window.addEventListener("resize", track);
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(track);
+    }
+    function measure() {
+      tops = sections.map((s) => s.offsetTop);
+      heights = sections.map((s) => s.offsetHeight);
+      triggers = marks.map((m, i) => (m ? tops[i] + m.offsetTop : Infinity));
+      cancelAnimationFrame(frame);
+      track();
+    }
+    function resize() {
+      if (
+        innerWidth === viewWidth &&
+        matchMedia("(pointer:coarse)").matches &&
+        Math.abs(innerHeight - viewHeight) < viewHeight * 0.23
+      )
+        return;
+      viewHeight = innerHeight;
+      viewWidth = innerWidth;
+      measure();
+    }
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", resize);
     const ctx = gsap.context(() => {
       if (!still) {
         gsap.utils.toArray<HTMLElement>("section h2,.big,.lead").forEach((el) =>
@@ -160,15 +187,17 @@ export default function Home() {
       }
     });
     const ob = new ResizeObserver(() => {
-      track();
+      measure();
       ScrollTrigger.refresh();
     });
-    ob.observe(document.body);
+    sections.forEach((el) => ob.observe(el));
     return () => {
       ctx.revert();
       ob.disconnect();
-      window.removeEventListener("scroll", track);
-      window.removeEventListener("resize", track);
+      visibility.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", resize);
     };
   }, [start, still, final]);
   const bright = [10, 11, 12, 18, 20].includes(n) || (n === 17 && phase);
@@ -337,7 +366,7 @@ export default function Home() {
       <div className="town" />
       <div className="cosmos" />
       {n === 17 && phase && <div className="sunrise" />}
-      <Sky still={still} started={start} />
+      <Sky still={still} started={start} flock={n === 17 && phase} />
       <Controls {...{ n, max, still, jump }} toggle={() => reduce(!still)} />
       {!start ? (
         <Intro begin={() => begin(true)} />

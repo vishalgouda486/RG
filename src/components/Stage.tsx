@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { characters } from "../config/characters";
 import { quality } from "../config/performance";
-import { Butterfly } from "./Sky";
 const World = dynamic(() => import("./World"), { ssr: false });
 export function Portrait({ lady }: { lady: boolean }) {
   const { skin, hair, coat, trim } = characters[+lady];
@@ -189,21 +188,6 @@ export function Stage({
         </>
       )}
       {n === 9 && <div className="laser" />}
-      {n === 17 && phase && (
-        <div className="flock">
-          {Array.from({ length: 36 }, (_, i) => (
-            <span
-              key={i}
-              style={{
-                left: ((i * 37) % 100) + "%",
-                animationDelay: i * 0.11 + "s",
-              }}
-            >
-              <Butterfly />
-            </span>
-          ))}
-        </div>
-      )}
       {n === 20 && !phase && <Bouquet />}
     </div>
   );

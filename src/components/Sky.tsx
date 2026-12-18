@@ -1,6 +1,18 @@
 import { useEffect, useRef } from "react";
 import { quality, counts } from "../config/performance";
-export function Sky({ still, started }: { still: boolean; started: boolean }) {
+const wing =
+    "M-2 4C-9 -14 -32 -37 -47 -32Q-49 -17 -40 -11Q-41 1 -24 4Q-39 10 -32 17Q-31 26 -24 25L-24 32Q-18 26 -14 27Q-5 23 -2 4Z",
+  veins =
+    "M0 6L-40 -24M0 6L-39 -10M0 6L-23 4M0 6L-21 23M0 6L-11 22M0 3Q0 -13 -10 -14";
+export function Sky({
+  still,
+  started,
+  flock,
+}: {
+  still: boolean;
+  started: boolean;
+  flock: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!,
@@ -10,6 +22,14 @@ export function Sky({ still, started }: { still: boolean; started: boolean }) {
       id = 0,
       last = 0,
       start = performance.now();
+    const ratio = innerWidth < 800 ? 1.25 : 1.5;
+    const dot = document.createElement("canvas");
+    dot.width = dot.height = 16;
+    const pen = dot.getContext("2d")!;
+    pen.fillStyle = "white";
+    pen.beginPath();
+    pen.arc(8, 8, 7.8, 0, Math.PI * 2);
+    pen.fill();
     const rand = Math.random,
       stars = Array.from({ length: counts[quality()] }, () => [
         rand(),
@@ -24,14 +44,11 @@ export function Sky({ still, started }: { still: boolean; started: boolean }) {
     }
     function draw(t: number) {
       if (!still) id = requestAnimationFrame(draw);
-      if (t - last < 32 && !still) return;
+      const dt = last ? Math.min(2, (t - last) / 32) : 1;
       last = t;
       ctx.clearRect(0, 0, w, h);
       const burst = started && !still ? Math.max(0, 1 - (t - start) / 1550) : 0;
-      ctx.fillStyle = ctx.strokeStyle =
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--star")
-          .trim() || "white";
+      ctx.fillStyle = "white";
       for (const [a, b, s, k] of stars) {
         const x = (a - 0.5) * w * (1 + burst * 3 * s) + w / 2,
           y =
@@ -46,9 +63,8 @@ export function Sky({ still, started }: { still: boolean; started: boolean }) {
             : Math.min(1, (0.94 - b) * 4 + 0.05) > 0
               ? Math.min(1, (0.94 - b) * 4 + 0.05)
               : 0);
-        ctx.beginPath();
-        ctx.arc(x, y, 0.44 + 1.13 * s + burst * 2, 0, 7);
-        ctx.fill();
+        const radius = 0.44 + 1.13 * s + burst * 2;
+        ctx.drawImage(dot, x - radius, y - radius, 2 * radius, 2 * radius);
         if (s > 0.94) {
           ctx.fillRect(x - 0.38, y - 5, 0.76, 10);
           ctx.fillRect(x - 4, y - 0.4, 8, 0.8);
@@ -57,22 +73,25 @@ export function Sky({ still, started }: { still: boolean; started: boolean }) {
       for (const p of sparks) {
         ctx.globalAlpha = p[2];
         ctx.fillRect(p[0], p[1], 2, 2);
-        p[1] -= 1;
-        p[0] += p[3];
-        p[2] -= 0.04;
+        p[1] -= dt;
+        p[0] += p[3] * dt;
+        p[2] -= 0.04 * dt;
       }
       sparks = sparks.filter((p) => p[2] > 0);
     }
     function size() {
-      w = innerWidth;
-      h = innerHeight;
-      canvas.width = w * 1.5;
-      canvas.height = h * 1.5;
-      ctx.scale(1.5, 1.5);
+      const width = canvas.clientWidth,
+        height = canvas.clientHeight;
+      if (width === w && height === h) return;
+      w = width;
+      h = height;
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      ctx.scale(ratio, ratio);
       if (still) draw(0);
     }
     size();
-    if (!still) draw(100);
+    if (!still) id = requestAnimationFrame(draw);
     window.addEventListener("resize", size);
     window.addEventListener("pointermove", pointer);
     return () => {
@@ -82,11 +101,14 @@ export function Sky({ still, started }: { still: boolean; started: boolean }) {
     };
   }, [still, started]);
   return (
-    <canvas
-      ref={ref}
-      className="fixed inset-0 w-full h-full pointer-events-none"
-      aria-hidden
-    />
+    <>
+      <canvas
+        ref={ref}
+        className="stars fixed inset-0 w-full h-full pointer-events-none"
+        aria-hidden
+      />
+      {flock && !still && <Flock />}
+    </>
   );
 }
 export function Star() {
@@ -107,17 +129,8 @@ export function Butterfly() {
       {[-1, 1].map((i) => (
         <g key={i} transform={"scale(" + i + " 1)"}>
           <g className="wing">
-            <path
-              fill="#ffcf61"
-              stroke="#fff5b8"
-              d="M-2 4C-9 -14 -32 -37 -47 -32Q-49 -17 -40 -11Q-41 1 -24 4Q-39 10 -32 17Q-31 26 -24 25L-24 32Q-18 26 -14 27Q-5 23 -2 4Z"
-            />
-            <path
-              stroke="#884318"
-              strokeWidth="1.5"
-              fill="none"
-              d="M0 6L-40 -24M0 6L-39 -10M0 6L-23 4M0 6L-21 23M0 6L-11 22M0 3Q0 -13 -10 -14"
-            />
+            <path fill="#ffcf61" stroke="#fff5b8" d={wing} />
+            <path stroke="#884318" strokeWidth="1.5" fill="none" d={veins} />
           </g>
         </g>
       ))}
@@ -145,4 +158,81 @@ export function Watcher() {
       />
     </svg>
   );
+}
+// Paint the same wing art once and reuse it across all 36 butterflies.
+// A single compositor layer keeps the colour wipe independent of wing motion.
+function Flock() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const surface = ref.current!,
+      ctx = surface.getContext("2d")!;
+    const sprite = document.createElement("canvas");
+    sprite.width = 108;
+    sprite.height = 88;
+    const brush = sprite.getContext("2d")!;
+    brush.translate(54, 44);
+    brush.scale(1.08, 1.08);
+    brush.lineWidth = 1.5;
+    const shape = new Path2D(wing),
+      ribs = new Path2D(veins);
+    for (let side = 0; side < 2; side++) {
+      brush.scale(-1, 1);
+      brush.fillStyle = "#ffcf61";
+      brush.fill(shape);
+      brush.strokeStyle = "#fff5b8";
+      brush.stroke(shape);
+      brush.strokeStyle = "#884318";
+      brush.stroke(ribs);
+    }
+    brush.fillStyle = "#71421f";
+    brush.beginPath();
+    brush.ellipse(0, 0, 2.2, 13, 0, 0, Math.PI * 2);
+    brush.fill();
+    brush.strokeStyle = "#ffe8a7";
+    brush.stroke(new Path2D("M-12 -21Q0 -17 0 2Q1 -18 12 -21"));
+    let w = 0,
+      h = 0,
+      id = 0;
+    function resize() {
+      if (surface.clientWidth === w && surface.clientHeight === h) return;
+      w = surface.clientWidth;
+      h = surface.clientHeight;
+      surface.width = w * 1.25;
+      surface.height = h * 1.25;
+    }
+    const start = performance.now();
+    function draw(now: number) {
+      const elapsed = now - start;
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, surface.width, surface.height);
+      if (elapsed > 8850) return;
+      const flap = 0.69 - 0.31 * Math.cos((elapsed * Math.PI) / 570);
+      for (let i = 0; i < 36; i++) {
+        const progress = (elapsed - i * 110) / 5000;
+        if (progress <= 0 || progress >= 1) continue;
+        const f = 1 - (1 - progress) ** 2.4;
+        const x = 27 + w * (((i * 37) % 100) / 100 + 0.12 * f),
+          y = h * (0.95 - 0.65 * f) + 22;
+        if (x > w + 36 || y > h + 36) continue;
+        const angle = f * 0.5934,
+          c = Math.cos(angle) * 1.25,
+          s = Math.sin(angle) * 1.25;
+        ctx.setTransform(c * flap, s * flap, -s, c, x * 1.25, y * 1.25);
+        ctx.globalAlpha =
+          progress < 0.2
+            ? Math.sin(progress * Math.PI * 2.5)
+            : Math.cos(((progress - 0.2) * Math.PI) / 1.6);
+        ctx.drawImage(sprite, -27, -22, 54, 44);
+      }
+      id = requestAnimationFrame(draw);
+    }
+    resize();
+    id = requestAnimationFrame(draw);
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+  return <canvas ref={ref} className="flock" aria-hidden />;
 }

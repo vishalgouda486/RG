@@ -33,10 +33,11 @@ export function Dust({
     ctx.fillText(word, w / 2, size);
     const height = Math.min(h, Math.ceil(size * 2)),
       mask = ctx.getImageData(0, 0, w, height);
+    const density=0.25+0.23*quality();
     const pts: number[][] = [],
       r = Math.random;
     for (let i = 3; i < mask.data.length; i += 4)
-      if (mask.data[i] > 90 && r() < 0.25 + 0.23 * quality())
+      if (mask.data[i] > 90 && r() < density)
         pts.push([
           (Math.floor(i / 4) % w) - w / 2,
           Math.floor(i / (4 * w)) - size,
